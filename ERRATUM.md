@@ -2,7 +2,7 @@
 
 **Thesis**: Xu, L. (2025). *The Impact of Chinese Development Finance on Brazilian Public Attitudes Toward China*. Master's thesis, joint degree programme of China Agricultural University and the Luiz de Queiroz College of Agriculture (ESALQ), University of São Paulo.
 
-**Version**: v1.5 · 2026-10-16
+**Version**: v1.6 · 2026-12-13
 
 **Replication materials**: https://github.com/Liang-Psych/lapop-brazil-replication
 
@@ -20,8 +20,8 @@ The dependent variable in the original thesis, attitudes toward China, was inter
 - **Original scale**: in all six waves (2012, 2014, 2017, 2019, 2021, 2023): 1 = very trustworthy, 2 = somewhat trustworthy, 3 = not very trustworthy, 4 = not at all trustworthy.
 - **Error**: the scripts `lapop_12.R` to `lapop_23.R` used the raw values (`china_attitude = mil10a`), so **higher values meant less trust**, while the thesis interpreted higher values as more favourable attitudes.
 - **Scope**: all six waves are affected, in the same direction. "Don't know" and "No response" were correctly treated as missing and did not enter the 1–4 scale.
-- **Nature**: a technical error in interpreting the variable's direction. It involves no data manipulation or selective reporting. The original code, outputs and version history are preserved in the replication repository (https://github.com/Liang-Psych/lapop-brazil-replication); under LAPOP's licence terms the survey data are not redistributed here and can be downloaded from LAPOP (see README).
-- **The thesis numbers replicate exactly**: re-running every model in Tables 2–6 with the raw coding reproduces each coefficient and p-value reported in the thesis (see Section 4.1), confirming that the thesis results come from this unreversed variable.
+- **Replication materials**: the repository preserves the original scripts, results and version history. LAPOP's licence requires users to obtain the survey data separately (see README).
+- **Verification**: using the original coding reproduces the coefficients and p-values in Tables 2–6. The models used the unreversed variable, and the thesis interpreted its direction incorrectly (Section 4.1).
 - **A related issue**: the control variable `m1` (evaluation of the president's performance, labelled `presidential_approval_rating` in the thesis) is also coded 1 = very good … 5 = very bad in the raw data, so higher values mean a worse evaluation, whereas the thesis interprets it as approval. This does not affect the estimates for Chinese projects, but the thesis's interpretation of this control is also incorrect.
 
 ### How the error arose: the official online tool and the raw data use opposite directions
@@ -83,7 +83,7 @@ Correction: the dependent variable is reversed throughout as `china_trust = 5 �
 
 ### 4.1 Replication and direction correction of Tables 2–6
 
-Re-running the thesis models on the thesis sample (respondents with a non-missing China item, pooled OLS) with the raw coding reproduces the reported coefficients exactly; after correcting the direction, every coefficient changes sign:
+Re-running the thesis models on the thesis sample (respondents with a non-missing China item, pooled OLS) with the raw coding reproduces the reported coefficients exactly; after correcting the direction, each reported project coefficient changes sign:
 
 | Thesis table | Model | Reported coefficient | Replicated (raw coding) | Corrected direction | p | N as reported | Actual N |
 |---|---|---|---|---|---|---|---|
@@ -103,9 +103,9 @@ Re-running the thesis models on the thesis sample (respondents with a non-missin
 - The "sample size" reported in the thesis tables is in fact the residual degrees of freedom (N minus the number of parameters); for example, Table 2, Model 2: 4,200 − 10 = 4,190. After this adjustment it matches the replication exactly.
 - Replication script: `replicate_thesis_tables.py`; results in `results/thesis_tables_replication.csv`.
 
-With the corrected direction, all pooled OLS estimates are negative, but none of these models controls for survey year. The table below adds survey-year fixed effects and city-clustered standard errors, using the same sample as the thesis (respondents with a non-missing China item):
+With the corrected direction, all pooled OLS estimates are negative, but none of these models controls for survey year. The table starts from sample B (valid China response). Rows 2–5 use survey-year fixed effects and city-clustered standard errors. Each row reports the number of observations used. The coefficient is for `aid_n` except in the last row.
 
-| Model (corrected direction) | `aid_n` coefficient | SE | p | N |
+| Model (corrected direction) | Coefficient | SE | p | N |
 |---|---|---|---|---|
 | Pooled OLS + controls (= Table 2, Model 2) | −0.040 | 0.011 | 0.0004 | 4,200 |
 | + year FE, city-clustered SE | +0.006 | 0.009 | 0.54 | 4,169 |
@@ -119,10 +119,18 @@ With the corrected direction, all pooled OLS estimates are negative, but none of
 | `aid_n` × frequent news consumption | −0.007 | 0.77 |
 | `aid_n` × rural | −0.078 | 0.44 |
 
-Notes:
-- With the corrected direction, pooled OLS shows a significant **negative** association. However, trust in China declined over the survey period (annual mean 2.61 in 2017, 1.95 in 2023) while Chinese projects accumulated. The association disappears once survey-year fixed effects are added, indicating that the pooled result mainly reflects a common time trend.
-- The model that also adds city fixed effects is negative but not significant at the 5% level (p = 0.075), and no other model supports a relationship in either direction.
-- Results: `results/corrected_supp_sampleB.csv` (script `rerun_supp_sampleB.py`).
+The corrected pooled OLS estimates are negative. Mean trust fell from 2.61 in 2017 to 1.95 in 2023 as projects accumulated. With survey-year fixed effects and city-clustered standard errors, the association is no longer statistically significant (p = 0.54). Common time trends may explain part of the pooled association. The estimation sample also changes (4,200 to 4,169).
+
+**Sensitivity to sample selection with year and city fixed effects**
+
+| Sample | Eligible N | Regression N | `aid_n` coefficient | City-clustered SE | p |
+|---|---:|---:|---:|---:|---:|
+| Main (B) | 4,318 | 3,862 | −0.0287 | 0.0160 | 0.0748 |
+| Stricter (A) | 3,973 | 3,564 | −0.0343 | 0.0170 | 0.0455 |
+
+Both estimates are negative. Only the stricter sample meets the 5% significance threshold. The two estimates are similar in magnitude. Their p-values alone do not establish a difference between the samples. Across model specifications, the evidence for an association remains inconclusive.
+
+Results for B and A appear in `results/corrected_supp_sampleB.csv` and `results/corrected_key_coefs_py.csv`, respectively.
 
 ### 4.2 Pre-specified extended analyses
 
@@ -142,15 +150,15 @@ To avoid choosing model specifications after seeing the results, the author comm
 
 ## 5. Corrected conclusions
 
-1. There is no robust evidence that Chinese development finance projects are associated with Brazilians' trust in the Chinese government. The confidence intervals are narrow: each additional completed project within 50 km changes trust (1–4 scale) by no more than about +0.02 or −0.01 points.
-2. Changes in trust over the survey period are driven mainly by nationwide time trends rather than local project exposure.
+1. There is no robust evidence of an association between Chinese development finance projects and trust in the Chinese government. In the 50 km model, the estimated association per additional completed project was 0.005 points on the 1–4 trust scale (95% CI [−0.010, 0.021]).
+2. The pooled association weakens after adjustment for survey year. This pattern is consistent with a contribution from common time trends. The analysis cannot establish what caused changes in trust.
 3. These data cannot show whether project siting is related to pre-existing local attitudes toward China; the pre-trends in the event study show that stronger causal identification is needed.
 4. None of the three heterogeneity findings in the thesis holds.
 5. The case studies show positive local evaluations in specific communities and project types, but these cannot be generalised into an aggregate "soft-power return".
 
 ## 6. Further notes
 
-- **Sample definition**: Tables 2–6 of the thesis use respondents with a non-missing China item (N = 4,318), as confirmed by the replication in Section 4.1. The archived script `re_ana.R` also contains exploratory analyses carried out after the thesis was completed, with a stricter sample filter (N = 3,973); the replication in Section 4.1 is authoritative. The corrected analysis uses 4,318 as the main sample and 3,973 as a robustness check; conclusions are the same.
+- **Sample definition**: the main sample B comprises 4,318 respondents with a valid China response, as in Tables 2–6. The stricter sample A also requires a valid response to the US trust item (3,973 respondents). Section 4.1 reports the regression counts and the sensitivity of the year and city fixed-effects estimates. Section 4.2 reports five separate extended tests.
 - **Question wording**: in 2023 the item asks about the trustworthiness of "China"; earlier waves ask about "the Chinese government". Conclusions are unchanged when 2023 is excluded.
 - **Municipal coordinates**: the spatial-exposure analysis uses municipal seat coordinates from kelvins/municipios-brasileiros (IBGE-sourced, MIT licence).
 
@@ -162,8 +170,8 @@ All in the replication repository https://github.com/Liang-Psych/lapop-brazil-re
 |---|---|
 | `lapop_12.R` … `lapop_23.R`, `re_ana.R` | Original thesis version, unchanged |
 | `re_ana_corrected.R`, `pixi.toml` | Corrected analysis in R; run with `pixi run corrected` |
-| `re_ana_corrected_py.py` | The same corrected analysis in Python (pyfixest) |
-| `rerun_supp_sampleB.py` | Supplementary table in Section 4.1 (year and city fixed effects, interaction tests) |
+| `re_ana_corrected_py.py` | Python (pyfixest) results for sample A in Section 4.1 |
+| `rerun_supp_sampleB.py` | Sample B in Section 4.1 (fixed effects and interaction tests) |
 | `ANALYSIS_PLAN.md` | Pre-specified plan for the extended analyses, deviation log, results summary |
 | `build_plan_data.py`, `run_plan_v1.py` | Data construction and estimation for the extended analyses |
 | `replicate_thesis_tables.py` | Replication of thesis Tables 2–6 and their corrected-direction versions |
@@ -177,11 +185,12 @@ All in the replication repository https://github.com/Liang-Psych/lapop-brazil-re
 | 2025-05-22 | Degree obtained (date on the USP diploma) |
 | 2026-07-26 | Dependent-variable coding issue and its cause identified during review (the official online tool and the raw data use opposite scoring directions); public access to the original repository restricted |
 | 2026-10-12 | Direct correction completed; pre-specified plan committed and run; this erratum drafted |
-| 2026-10-16 | Tables 2–6 fully replicated; affected sections listed against the full thesis text; erratum finalised |
+| 2026-10-16 | Tables 2–6 fully replicated; affected sections listed against the full thesis text; v1.5 finalised |
+| 2026-12-13 | v1.6 reports both samples for the year and city fixed-effects model and clarifies the interpretation of time trends and the coding error. |
 
 ## 9. Use of AI tools
 
-In preparing this erratum, the author used an AI assistant (Claude, developed by Anthropic) to help check the coding direction of the raw data, write and check the code for the replication and corrected analyses, compile the affected content against the full thesis text, and draft the text of this erratum. All analyses were verified by the author and can be reproduced independently with the code in the replication repository. The author takes full responsibility for the content of this erratum.
+In preparing this erratum, the author used an AI assistant (Claude, developed by Anthropic) to help check the coding direction of the raw data, write and check the code for the replication and corrected analyses, compile the affected content against the full thesis text, and draft the text of this erratum. OpenAI Codex assisted with the bilingual revision and checks against the archived results for v1.6. All analyses were verified by the author and can be reproduced independently with the code in the replication repository. The author takes full responsibility for the content of this erratum.
 
 <div class="pb"></div>
 
@@ -189,7 +198,7 @@ In preparing this erratum, the author used an AI assistant (Claude, developed by
 
 **论文**：许亮（2025）-《中国发展融资对巴西公众对华态度的影响》（*The Impact of Chinese Development Finance on Brazilian Public Attitudes Toward China*）-硕士学位论文，中国农业大学与圣保罗大学路易斯·德·凯罗斯农学院（ESALQ）双学位项目。
 
-**版本**：v1.5 · 2026-10-16
+**版本**：v1.6 · 2026-12-13
 
 **复现材料**：https://github.com/Liang-Psych/lapop-brazil-replication
 
@@ -207,8 +216,8 @@ In preparing this erratum, the author used an AI assistant (Claude, developed by
 - **原始量表**：2012、2014、2017、2019、2021、2023 六轮均为：1 = 非常可信，2 = 有些可信，3 = 不太可信，4 = 完全不可信。
 - **错误**：分析脚本 `lapop_12.R` 至 `lapop_23.R` 直接使用原始取值（`china_attitude = mil10a`），因此**数值越大表示越不信任**；但论文将其解读为数值越大态度越积极。
 - **范围**：六轮全部受影响，方向一致。“不知道”和“拒答”已正确设为缺失值，没有混入 1 到 4 分。
-- **性质**：这是变量方向解读上的技术错误，不涉及数据篡改或选择性报告。原始代码、结果与版本记录均保留在复现仓库（https://github.com/Liang-Psych/lapop-brazil-replication）中；LAPOP 原始调查数据按其许可条款不随仓库分发，可从 LAPOP 官网下载（见 README）。
-- **论文数字可完整复现**：用原始编码重跑论文表 2 至表 6 的全部模型，每个系数和 p 值都与论文一致（见 4.1 节），证明论文结果正是来自这一未反转的变量。
+- **复现材料**：仓库保留了原始脚本、结果和版本记录。按 LAPOP 的许可条款，调查数据需另行下载（见 README）。
+- **核查结果**：按原始编码重跑模型，复现了论文表 2 至表 6 报告的系数和 p 值。回归使用了未经反向计分的变量，论文对该变量方向的解读有误（见第 4.1 节）。
 - **同类问题**：控制变量 `m1`（总统执政评价，论文中记为 `presidential_approval_rating`）在原始数据中同样为 1 = 很好 … 5 = 很差，数值越大评价越差，而论文按“支持率”解读。它不影响中国项目系数的估计，但论文对该控制变量的解读同样有误。
 
 ### 错误成因：官方在线工具与原始数据的计分方向相反
@@ -270,7 +279,7 @@ LAPOP 官方的在线数据可视化工具（[AmericasBarometer Tableau 仪表�
 
 ### 4.1 论文表 2 至表 6 的复现与方向修正
 
-用论文的模型和样本（对华题非缺失，混合 OLS）重跑，原始编码下的系数与论文完全一致；修正方向后，所有系数符号反转：
+用论文的模型和样本（对华题非缺失，混合 OLS）重跑，原始编码下的系数与论文完全一致；修正方向后，表中项目系数均变号：
 
 | 论文表格 | 模型 | 论文报告系数 | 复现（原始编码） | 修正方向后 | p | 论文所列 N | 实际 N |
 |---|---|---|---|---|---|---|---|
@@ -290,9 +299,9 @@ LAPOP 官方的在线数据可视化工具（[AmericasBarometer Tableau 仪表�
 - 论文表格中的“sample size”实为残差自由度（N 减去参数个数），例如表 2 模型 2 为 4,200 − 10 = 4,190。换算后与复现样本完全一致。
 - 复现脚本：`replicate_thesis_tables.py`，结果见 `results/thesis_tables_replication.csv`。
 
-修正方向后，混合 OLS 全部呈负相关，但这些模型都没有控制调查年份。下表补充年份固定效应和城市聚类标准误，样本与论文相同（对华题非缺失）：
+修正方向后，混合 OLS 全部呈负相关，但这些模型都没有控制调查年份。下表以主样本 B（对华信任题有效作答者）为起点。第 2 至 5 行加入调查年份固定效应并按城市聚类计算标准误。N 为实际回归人数。除末行外，系数均对应 `aid_n`。
 
-| 模型（修正方向） | `aid_n` 系数 | 标准误 | p | N |
+| 模型（修正方向） | 系数 | 标准误 | p | N |
 |---|---|---|---|---|
 | 混合 OLS + 控制变量（即表 2 模型 2） | −0.040 | 0.011 | 0.0004 | 4,200 |
 | + 年份固定效应，城市聚类 | +0.006 | 0.009 | 0.54 | 4,169 |
@@ -306,10 +315,18 @@ LAPOP 官方的在线数据可视化工具（[AmericasBarometer Tableau 仪表�
 | `aid_n` × 常看新闻 | −0.007 | 0.77 |
 | `aid_n` × 农村 | −0.078 | 0.44 |
 
-说明：
-- 修正方向后，混合 OLS 呈显著**负**相关。但巴西民众的对华信任在调查期间整体下降（年度均值 2017 年为 2.61，2023 年为 1.95），而中国项目同期持续增加。加入年份固定效应后效应消失，说明混合 OLS 的结果主要反映共同的时间趋势。
-- 再加入城市固定效应的模型系数为负，但在 5% 水平上不显著（p = 0.075），其他模型也都不支持任何方向的关系。
-- 结果文件：`results/corrected_supp_sampleB.csv`（脚本 `rerun_supp_sampleB.py`）。
+修正计分方向后，混合 OLS 呈负相关。2017 至 2023 年，对华信任均值从 2.61 降至 1.95，同期项目数持续增加。加入调查年份固定效应并按城市聚类计算标准误后，关联不再显著（p = 0.54）。共同时间趋势可能解释部分混合回归结果。实际回归样本也从 4,200 人变为 4,169 人。
+
+**年份与城市双固定效应模型对样本选择的敏感性**
+
+| 样本 | 筛选后人数 | 回归人数 | `aid_n` 系数 | 城市聚类标准误 | p 值 |
+|---|---:|---:|---:|---:|---:|
+| 主样本 B | 4,318 | 3,862 | −0.0287 | 0.0160 | 0.0748 |
+| 严格样本 A | 3,973 | 3,564 | −0.0343 | 0.0170 | 0.0455 |
+
+两个估计值均为负，大小相近，只有严格样本的结果在 5% 水平上显著。仅凭两个 p 值分处显著性阈值两侧，不能认定样本间的系数差异显著。综合不同模型设定，仍缺乏支持稳定关联的证据。
+
+主样本 B 和严格样本 A 的结果分别见 `results/corrected_supp_sampleB.csv` 和 `results/corrected_key_coefs_py.csv`。
 
 ### 4.2 预先确定的扩展分析
 
@@ -329,15 +346,15 @@ LAPOP 官方的在线数据可视化工具（[AmericasBarometer Tableau 仪表�
 
 ## 5. 修正后的结论
 
-1. 没有稳健证据表明中国发展融资项目与巴西民众对中国政府的信任相关。置信区间较窄：50 公里内每增加一个已完工项目，对华信任（1 到 4 分）的变化可以排除大于约 +0.02 分或小于约 −0.01 分的效应。
-2. 调查期间对华信任的变化主要由全国性的时间趋势驱动，而非地方层面的项目暴露。
+1. 没有稳健证据表明中国发展融资项目与巴西民众对中国政府的信任相关。在 50 公里模型中，每多一个已完工项目，估计的信任得分差为 0.005 分（量表为 1 至 4 分，95% 置信区间 [−0.010, 0.021]）。
+2. 控制调查年份后，混合回归中的关联减弱。共同时间趋势可能解释部分关联，现有分析无法确定信任变化的原因。
 3. 现有数据无法判断项目选址是否与当地原有的对华态度相关；事件研究的事前趋势表明，后续研究需要更严格的因果识别设计。
 4. 原论文的三项异质性结论均不成立。
 5. 案例研究显示，在特定社区和特定类型的项目中可以观察到当地的积极评价；但这些发现不能推广为整体层面的“软实力回报”。
 
 ## 6. 其他需要说明的问题
 
-- **样本口径**：论文表 2 至表 6 使用的是“对华题非缺失”的样本（4,318 人），4.1 节的复现已经确认。仓库中归档的 `re_ana.R` 还包含论文完成后所做的探索性分析，样本筛选更严格（3,973 人），应以 4.1 节的复现为准。修正分析以 4,318 为主样本，以 3,973 为稳健性检验，两者结论一致。
+- **样本口径**：主样本 B 与论文表 2 至表 6 的筛选口径一致，保留对华信任题有效作答者（4,318 人）。严格样本 A 另要求对美信任题有效作答（3,973 人）。双固定效应模型的实际回归人数及结果对样本口径的敏感性见第 4.1 节。第 4.2 节另列五项扩展检验。
 - **题目措辞**：2023 年题目为“中国的可信度”，此前各轮为“中国政府的可信度”。剔除 2023 年后结论不变。
 - **市镇坐标**：空间暴露分析使用的市镇驻地坐标来自 kelvins/municipios-brasileiros（IBGE 来源，MIT 许可）。
 
@@ -349,8 +366,8 @@ LAPOP 官方的在线数据可视化工具（[AmericasBarometer Tableau 仪表�
 |---|---|
 | `lapop_12.R` … `lapop_23.R`、`re_ana.R` | 原论文版本，未作改动 |
 | `re_ana_corrected.R`、`pixi.toml` | 修正版分析（R），`pixi run corrected` |
-| `re_ana_corrected_py.py` | 同一修正分析的 Python（pyfixest）版本 |
-| `rerun_supp_sampleB.py` | 4.1 节补充表（年份与城市固定效应、交互项检验） |
+| `re_ana_corrected_py.py` | 第 4.1 节样本 A 的修正分析（Python，pyfixest） |
+| `rerun_supp_sampleB.py` | 第 4.1 节样本 B 的固定效应与交互项检验 |
 | `ANALYSIS_PLAN.md` | 预先确定的扩展分析计划、偏离记录、结果摘要 |
 | `build_plan_data.py`、`run_plan_v1.py` | 扩展分析的数据构建与估计脚本 |
 | `replicate_thesis_tables.py` | 复现论文表 2 至表 6 并给出修正方向后的结果 |
@@ -364,8 +381,9 @@ LAPOP 官方的在线数据可视化工具（[AmericasBarometer Tableau 仪表�
 | 2025-05-22 | 获得硕士学位（USP 学位证书所载日期） |
 | 2026-07-26 | 复核中发现因变量编码方向问题及其成因（官方在线工具与原始数据计分方向相反）；原仓库暂停公开访问 |
 | 2026-10-12 | 完成直接修正分析；提交预先确定的分析计划并运行；完成本勘误草稿 |
-| 2026-10-16 | 完整复现论文表 2 至表 6；对照论文全文列出受影响的章节；本勘误定稿 |
+| 2026-10-16 | 完整复现论文表 2 至表 6；对照论文全文列出受影响的章节；v1.5 定稿 |
+| 2026-12-13 | v1.6 补充双固定效应模型的两种样本结果，修订时间趋势及计分方向错误的表述。 |
 
 ## 9. AI 工具使用声明
 
-在准备本勘误的过程中，作者使用了 AI 助手（Anthropic 公司的 Claude）辅助以下工作：核对原始数据的编码方向、编写和检查复现与修正分析的代码、对照论文全文整理受影响的内容，以及起草本勘误的文字。所有分析均由作者核验，结果可通过复现仓库中的代码独立复现。作者对本勘误的全部内容负责。
+在准备本勘误的过程中，作者使用了 AI 助手（Anthropic 公司的 Claude）辅助以下工作：核对原始数据的编码方向、编写和检查复现与修正分析的代码、对照论文全文整理受影响的内容，以及起草本勘误的文字。v1.6 修订时使用 OpenAI Codex 辅助修改中英文表述并核对归档结果。所有分析均由作者核验，结果可通过复现仓库中的代码独立复现。作者对本勘误的全部内容负责。
